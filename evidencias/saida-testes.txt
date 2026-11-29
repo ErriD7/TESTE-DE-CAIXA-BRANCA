@@ -1,0 +1,72 @@
+$ java -version
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)
+
+$ ./testes/executar-testes.sh
+=== Testes contra o código ORIGINAL ===
+[PASSOU] CT-O-01 - consultar código na 1ª linha (caminho C3)
+[PASSOU] CT-O-02 - consultar código inexistente (caminho C4)
+[PASSOU] CT-O-03 - consultar com estoque.csv vazio (caminho C2)
+[FALHOU] CT-O-04 - estoque.csv inexistente deve sinalizar erro (caminho C1)
+         esperado erro sinalizado; obtido RESULTADO=0
+[PASSOU] CT-O-05 - consultar código na 2ª linha (laço com 2 iterações)
+[FALHOU] CT-O-06 - linha sem ';' deve gerar erro de dados claro
+         esperado erro de dados tratado; obtido EXCECAO=ArrayIndexOutOfBoundsException
+[FALHOU] CT-O-07 - quantidade não numérica deve gerar erro de dados claro
+         esperado erro de dados tratado; obtido EXCECAO=NumberFormatException
+[FALHOU] CT-O-08 - saída válida grava log e baixa o saldo (caminho R2)
+         esperado true, log=[P001;3] e saldo 7; obtido RESULTADO=true | log=[] | depois: RESULTADO=10
+[PASSOU] CT-O-09 - saída maior que o saldo retorna false (caminho R1)
+[PASSOU] CT-O-10 - saída exatamente igual ao saldo (limite)
+[FALHOU] CT-O-11 - quantidade negativa deve ser rejeitada
+         esperado erro sinalizado; obtido RESULTADO=true
+[FALHOU] CT-O-12 - quantidade zero de produto inexistente deve ser rejeitada
+         esperado erro sinalizado; obtido RESULTADO=true
+[FALHOU] CT-O-13 - código nulo deve ser rejeitado
+         esperado erro sinalizado; obtido RESULTADO=true
+[FALHOU] CT-O-14 - duas saídas de 10 com saldo 10: a 2ª deve falhar
+         esperado true depois false; obtido RESULTADO=true depois RESULTADO=true
+[FALHOU] CT-O-15 - falha ao abrir movimentacoes.txt deve sinalizar erro (caminho R3)
+         esperado erro sinalizado; obtido RESULTADO=false
+
+Resumo ORIGINAL: 6 passaram, 9 falharam [CT-O-04, CT-O-06, CT-O-07, CT-O-08, CT-O-11, CT-O-12, CT-O-13, CT-O-14, CT-O-15]
+
+=== Testes contra o código REVISADO ===
+[PASSOU] CT-R-01 - consultar código na 1ª linha
+[PASSOU] CT-R-02 - consultar código inexistente retorna 0
+[PASSOU] CT-R-03 - consultar com arquivo vazio retorna 0
+         (EstoqueException: Não foi possível ler o arquivo de estoque <pasta-temporaria>/estoque.csv)
+[PASSOU] CT-R-04 - arquivo de estoque inexistente lança EstoqueException
+[PASSOU] CT-R-05 - consultar código na 2ª linha
+         (EstoqueException: Linha 1 do estoque está mal formatada: "P001")
+[PASSOU] CT-R-06 - linha sem ';' lança EstoqueException citando a linha
+         (EstoqueException: Quantidade inválida na linha 1: "abc")
+[PASSOU] CT-R-07 - quantidade não numérica lança EstoqueException
+[PASSOU] CT-R-08 - saída válida baixa o saldo e grava o log
+[PASSOU] CT-R-09 - saída maior que o saldo retorna false e não altera nada
+[PASSOU] CT-R-10 - saída exatamente igual ao saldo zera o produto
+         (IllegalArgumentException: A quantidade precisa ser maior que zero.)
+[PASSOU] CT-R-11 - quantidade negativa lança IllegalArgumentException
+         (IllegalArgumentException: A quantidade precisa ser maior que zero.)
+[PASSOU] CT-R-12 - quantidade zero lança IllegalArgumentException
+         (IllegalArgumentException: Código de produto inválido: null)
+         (IllegalArgumentException: Código de produto inválido: null)
+[PASSOU] CT-R-13 - código nulo lança IllegalArgumentException
+[PASSOU] CT-R-14 - duas saídas de 10 com saldo 10: a 2ª retorna false
+         (EstoqueException: Não foi possível registrar a movimentação em <pasta-temporaria>/movimentacoes.txt. O saldo anterior foi restaurado.)
+[PASSOU] CT-R-15 - movimentacoes.txt inacessível: lança erro e restaura o saldo
+         (IllegalArgumentException: Código de produto inválido: P001;999)
+         (IllegalArgumentException: Código de produto inválido: P001\nP002)
+[PASSOU] CT-R-16 - código com ';' ou quebra de linha é rejeitado
+         (EstoqueException: Não foi possível ler o arquivo de estoque <pasta-temporaria>/estoque.csv)
+[PASSOU] CT-R-17 - falha durante a leitura (readLine) vira EstoqueException
+         (EstoqueException: Não foi possível registrar a movimentação em <pasta-temporaria>/movimentacoes.txt. O saldo anterior foi restaurado.)
+[PASSOU] CT-R-18 - falha durante o write do log: lança erro e restaura o saldo
+[PASSOU] CT-R-19 - espaços em volta dos campos são aceitos
+         (EstoqueException: Quantidade negativa na linha 1: -3)
+[PASSOU] CT-R-20 - quantidade negativa no arquivo lança EstoqueException
+[PASSOU] CT-R-21 - linhas em branco no meio do arquivo são ignoradas
+[PASSOU] CT-R-22 - 10 threads tirando 1 de um saldo 5: só 5 conseguem
+
+Resumo REVISADO: 22 passaram, 0 falharam []

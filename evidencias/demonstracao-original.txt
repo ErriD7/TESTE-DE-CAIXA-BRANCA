@@ -1,0 +1,19 @@
+Demonstração manual do código ORIGINAL (pasta temporária limpa)
+
+$ cat estoque.csv
+P001;10
+$ java ExecutorOriginal registrar P001 3
+RESULTADO=true
+$ ls -l movimentacoes.txt
+-rw-r--r-- 0 bytes movimentacoes.txt
+$ cat estoque.csv
+P001;10
+
+$ java ExecutorOriginal registrar P001 -5
+RESULTADO=true
+$ java ExecutorOriginal registrar P001 10   (duas vezes seguidas)
+RESULTADO=true
+RESULTADO=true
+
+$ rm estoque.csv && java ExecutorOriginal consultar P001
+RESULTADO=0
